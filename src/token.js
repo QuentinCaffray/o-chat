@@ -1,4 +1,4 @@
-var KEY = "mistral_token";
+const KEY = "mistral_token";
 
 export function getToken() {
   try {

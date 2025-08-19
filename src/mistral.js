@@ -1,12 +1,12 @@
 import { getToken } from "./token.js";
 
 export async function sendToMistral(prompt, history) {
-  var token = getToken();
+  const token = getToken();
   if (!token) {
     throw new Error("NO_TOKEN");
   }
 
-  var res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+  const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
     method: "POST",
     headers: {
       Authorization: "Bearer " + token,
@@ -22,8 +22,8 @@ export async function sendToMistral(prompt, history) {
   if (res.status === 429) throw new Error("RATE_LIMIT");
   if (!res.ok) throw new Error("API_ERROR " + res.status);
 
-  var data = await res.json();
-  var content =
+  const data = await res.json();
+  const content =
     data &&
     data.choices &&
     data.choices[0] &&
