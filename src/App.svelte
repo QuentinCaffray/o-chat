@@ -238,11 +238,11 @@
     padding: 0.6rem 1rem;
     border-radius: 18px;
     word-wrap: break-word;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.363);
     margin: 0.2rem 8rem;
   }
-  .bubble.user { align-self: flex-end; background: #bfdbfe; }
-  .bubble.assistant { align-self: flex-start; background: #fdcfbd; }
+  .bubble.user { align-self: flex-end; background: #8ebef8; }
+  .bubble.assistant { align-self: flex-start; background: #e49a34ce; }
 
   .input-bar {
     display: flex;
