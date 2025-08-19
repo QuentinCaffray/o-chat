@@ -1,8 +1,12 @@
 <script>
-  let input = '';
-  let sidebarOpen = false;
+  import { sendToMistral } from './mistral.js';
+  import { getToken, clearToken } from './token.js';
 
-  // Conversations avec historique propre
+  let input = '';
+  let sidebarOpen = true;
+  let loading = false;
+
+  // Conversations avec historique
   let conversations = [
     {
       id: 1,
@@ -28,29 +32,48 @@
     return null;
   }
 
-  function sendMessage() {
-    if (!input.trim() || !activeConversation()) return;
+  // ENVOI + APPEL MISTRAL
+  async function sendMessage() {
+    const convo = activeConversation();
+    if (!input.trim() || !convo) return;
 
-    // Ajout du message utilisateur
+    // 1) push message user
     conversations = conversations.map(function (c) {
       if (c.id !== activeId) return c;
-      return {
-        ...c,
-        messages: [...c.messages, { role: 'user', content: input }]
-      };
+      return { ...c, messages: [...c.messages, { role: 'user', content: input }] };
     });
-    input = '';
 
-    // Simulation réponse O’Chat
-    setTimeout(function() {
+    const userText = input;
+    input = '';
+    loading = true;
+
+    try {
+      // 2) appeler Mistral avec l'historique courant
+      const reply = await sendToMistral(userText, convo.messages);
+      // 3) push réponse IA
       conversations = conversations.map(function (c) {
         if (c.id !== activeId) return c;
-        return {
-          ...c,
-          messages: [...c.messages, { role: 'assistant', content: "Réponse O'Chat..." }]
-        };
+        return { ...c, messages: [...c.messages, { role: 'assistant', content: reply || "..." }] };
       });
-    }, 500);
+    } catch (e) {
+      const msg = e && e.message ? e.message : String(e);
+      if (msg === 'INVALID_TOKEN' || msg === 'NO_TOKEN') {
+        clearToken();
+        alert('Token manquant ou invalide. Merci de le renseigner.');
+      } else if (msg.indexOf('RATE_LIMIT') !== -1) {
+        alert('Trop de requêtes. Réessaie plus tard.');
+      } else {
+        alert('Erreur API (voir console).');
+        console.error(e);
+      }
+      // feedback dans le chat
+      conversations = conversations.map(function (c) {
+        if (c.id !== activeId) return c;
+        return { ...c, messages: [...c.messages, { role: 'assistant', content: "⚠️ Erreur lors de l'appel à l'IA." }] };
+      });
+    } finally {
+      loading = false;
+    }
   }
 
   function toggleSidebar() {
@@ -113,6 +136,9 @@
             {m.content}
           </div>
         {/each}
+        {#if loading}
+          <div class="bubble assistant">…</div>
+        {/if}
       {/if}
     </div>
 
