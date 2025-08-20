@@ -1,15 +1,19 @@
-const KEY = "mistral_token";
-
+// token.js
 export function getToken() {
-  try {
-    return localStorage.getItem(KEY);
-  } catch (e) {
-    return null;
+  return localStorage.getItem("mistral_token") || "";
+}
+
+export function setToken(token) {
+  if (typeof token === "string" && token.trim()) {
+    localStorage.setItem("mistral_token", token.trim());
   }
 }
-export function setToken(value) {
-  localStorage.setItem(KEY, value);
-}
+
 export function clearToken() {
-  localStorage.removeItem(KEY);
+  localStorage.removeItem("mistral_token");
+}
+
+// Validation simple : assez long / non vide
+export function isLikelyToken(t) {
+  return typeof t === "string" && t.trim().length >= 15;
 }
